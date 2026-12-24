@@ -51,9 +51,18 @@
 </button>
 </div>
 <nav class="tabs">
-<button class="tab active" type="button" data-tab="dashboard">Dashboard</button>
-<button class="tab" type="button" data-tab="generate">Generate</button>
-<button class="tab" type="button" data-tab="docs">Docs</button>
+<button class="tab active" type="button" data-tab="dashboard">
+<svg class="lucide-icon" data-lucide="house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+<span>Dashboard</span>
+</button>
+<button class="tab" type="button" data-tab="generate">
+<svg class="lucide-icon wand-icon" data-lucide="wand-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"></path><path d="m14 7 3 3"></path><path class="wand-sparkle" d="M5 6v4"></path><path class="wand-sparkle" d="M19 14v4"></path><path class="wand-sparkle" d="M10 2v2"></path><path class="wand-sparkle" d="M7 8H3"></path><path class="wand-sparkle" d="M21 16h-4"></path><path class="wand-sparkle" d="M11 3H9"></path></svg>
+<span>Generate</span>
+</button>
+<button class="tab" type="button" data-tab="docs">
+<svg class="lucide-icon" data-lucide="folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+<span>Docs</span>
+</button>
 </nav>
 </aside>
 <main>
@@ -97,6 +106,7 @@
 <div class="card">
 <h2>Mode</h2>
 <div class="pill-row">
+<span class="liquid-indicator" aria-hidden="true"></span>
 <button class="pill active" type="button" data-mode="engineer">Engineer Pro</button>
 <button class="pill" type="button" data-mode="clone">Clone System</button>
 <button class="pill" type="button" data-mode="debug">Deep Debug</button>
@@ -104,6 +114,7 @@
 </div>
 <h2>Language</h2>
 <div class="pill-row">
+<span class="liquid-indicator" aria-hidden="true"></span>
 <button class="pill" type="button" data-language="indonesian">Indonesian</button>
 <button class="pill active" type="button" data-language="english">English</button>
 </div>
@@ -127,7 +138,7 @@
 <p class="page-subtitle">How Prompt Pro works.</p>
 <input class="search-input" id="docsSearch" type="search" placeholder="Search docs">
 <p class="no-results" id="noResults" hidden>No results found.</p>
-<div class="doc-section" data-doc-section>
+<div class="doc-section open" data-doc-section>
 <button class="doc-head" type="button" data-doc-button aria-expanded="true">Getting Started</button>
 <div class="doc-body">
 <p>Open the menu, choose Generate, pick a mode and language, write your task, then click Generate Prompt and copy the output.</p>
@@ -135,7 +146,7 @@
 </div>
 <div class="doc-section" data-doc-section>
 <button class="doc-head" type="button" data-doc-button aria-expanded="false">Commands</button>
-<div class="doc-body" hidden>
+<div class="doc-body">
 <p><strong>!deepdebug</strong> checks code deeply and fixes bugs.</p>
 <p><strong>!deepsearch</strong> searches the web deeply for related information.</p>
 <p><strong>!clonesystem</strong> clones a ui reference with a changed logo name.</p>
@@ -143,13 +154,13 @@
 </div>
 <div class="doc-section" data-doc-section>
 <button class="doc-head" type="button" data-doc-button aria-expanded="false">Rules</button>
-<div class="doc-body" hidden>
+<div class="doc-body">
 <p>Full code, no comments, test in the sandbox first, honest report, easy language.</p>
 </div>
 </div>
 <div class="doc-section" data-doc-section>
 <button class="doc-head" type="button" data-doc-button aria-expanded="false">Styles</button>
-<div class="doc-body" hidden>
+<div class="doc-body">
 <p>Liquid Glass is translucent and blurred. Dark is black and white. Clean is simple and bright. Space is dark with a space feel.</p>
 </div>
 </div>
