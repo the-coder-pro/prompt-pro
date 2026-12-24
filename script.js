@@ -160,6 +160,7 @@ This follows the order of numbers 1 and so on, do not be random.
 <prompt/>
 
 <start/>`;
+let purposeChosen = false;
 let selectedMode = "engineer";
 let selectedLanguage = "english";
 let generatedOutput = "";
@@ -200,6 +201,22 @@ panel.classList.toggle("active", panel.dataset.panel === tabName);
 closeDrawer();
 window.scrollTo({ top: 0, behavior: "smooth" });
 }
+function showPurposeStage() {
+document.getElementById("purposeStage").hidden = false;
+document.getElementById("normalLaterStage").hidden = true;
+document.getElementById("generateFormStage").hidden = true;
+}
+function showGenerateForm() {
+purposeChosen = true;
+document.getElementById("purposeStage").hidden = true;
+document.getElementById("normalLaterStage").hidden = true;
+document.getElementById("generateFormStage").hidden = false;
+}
+function showNormalLater() {
+document.getElementById("purposeStage").hidden = true;
+document.getElementById("normalLaterStage").hidden = false;
+document.getElementById("generateFormStage").hidden = true;
+}
 function setActivePill(selector, clickedButton) {
 document.querySelectorAll(selector).forEach(function (button) {
 button.classList.toggle("active", button === clickedButton);
@@ -238,8 +255,11 @@ return Math.max(-18, Math.min(18, value));
 }
 function resetMagnetic() {
 cancelAnimationFrame(magneticFrame);
-getStarted.style.transform = "translate(0px, 0px) scale(1)";
-getStartedText.style.transform = "translate(0px, 0px)";
+getStarted.style.setProperty("--mx", "0px");
+getStarted.style.setProperty("--my", "0px");
+getStarted.style.setProperty("--scale", "1");
+getStartedText.style.setProperty("--tx", "0px");
+getStartedText.style.setProperty("--ty", "0px");
 }
 menuButton.addEventListener("click", openDrawer);
 closeButton.addEventListener("click", closeDrawer);
@@ -293,7 +313,23 @@ copyButton.textContent = "Copy";
 }, 1400);
 });
 getStarted.addEventListener("click", function () {
+if (!purposeChosen) {
+showPurposeStage();
+}
 switchTab("generate");
+});
+document.getElementById("vibeCodingButton").addEventListener("click", function () {
+showGenerateForm();
+});
+document.getElementById("normalChatButton").addEventListener("click", function () {
+showNormalLater();
+});
+document.getElementById("normalBackButton").addEventListener("click", function () {
+showPurposeStage();
+});
+document.getElementById("changePurposeButton").addEventListener("click", function () {
+purposeChosen = false;
+showPurposeStage();
 });
 magneticWrap.addEventListener("pointermove", function (event) {
 if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -313,10 +349,13 @@ return;
 }
 const moveX = clampMagnetic(deltaX * 0.35);
 const moveY = clampMagnetic(deltaY * 0.35);
-getStarted.style.transition = "transform 120ms ease-out";
+getStarted.style.transition = "transform 120ms ease-out, box-shadow 120ms ease";
 getStartedText.style.transition = "transform 120ms ease-out";
-getStarted.style.transform = "translate(" + moveX + "px, " + moveY + "px) scale(1.03)";
-getStartedText.style.transform = "translate(" + moveX * 0.42 + "px, " + moveY * 0.42 + "px)";
+getStarted.style.setProperty("--mx", moveX + "px");
+getStarted.style.setProperty("--my", moveY + "px");
+getStarted.style.setProperty("--scale", "1.03");
+getStartedText.style.setProperty("--tx", moveX * 0.42 + "px");
+getStartedText.style.setProperty("--ty", moveY * 0.42 + "px");
 });
 });
 magneticWrap.addEventListener("pointerleave", function () {
