@@ -604,3 +604,40 @@ animation: none;
 transition: none;
 }
 }
+
+.purpose-grid {
+grid-template-columns: repeat(3, 1fr);
+max-width: 980px;
+}
+.purpose-card em {
+justify-self: start;
+padding: 5px 11px;
+border: 1px solid rgba(255,255,255,0.24);
+border-radius: 999px;
+background: rgba(255,255,255,0.12);
+font-size: 12px;
+font-style: normal;
+font-weight: 700;
+}
+.docs-dropdown {
+display: grid;
+gap: 8px;
+margin-left: 32px;
+}
+.sub-tab {
+padding: 10px 14px;
+color: #cfcfcf;
+font-size: 14px;
+}
+.dropdown-arrow {
+margin-left: auto;
+transition: transform 300ms ease;
+}
+#docsMenuButton[aria-expanded="true"] .dropdown-arrow {
+transform: rotate(180deg);
+}
+@media (max-width: 860px) {
+.purpose-grid {
+grid-template-columns: 1fr;
+}
+}
