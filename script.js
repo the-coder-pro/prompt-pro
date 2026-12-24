@@ -315,6 +315,8 @@ let selectedPurpose = "vibe";
 let selectedMode = "engineer";
 let selectedNormalMode = "chat";
 let selectedDocsType = "vibe";
+let tabSwitching = false;
+let docsDropdownTimer = 0;
 let selectedLanguage = "english";
 let generatedOutput = "";
 let magneticFrame = 0;
@@ -335,6 +337,7 @@ const noResults = document.getElementById("noResults");
 const docsMenuButton = document.getElementById("docsMenuButton");
 const docsDropdown = document.getElementById("docsDropdown");
 const docsSubtitle = document.getElementById("docsSubtitle");
+const tabTransition = document.getElementById("tabTransition");
 function openDrawer() {
 drawer.classList.add("open");
 overlay.classList.add("open");
@@ -349,7 +352,17 @@ drawer.setAttribute("aria-hidden", "true");
 menuButton.setAttribute("aria-expanded", "false");
 document.body.style.overflow = "";
 }
-function switchTab(tabName) {
+function switchTab(tabName, onBlack) {
+if (tabSwitching) {
+return;
+}
+const activePanel = document.querySelector("[data-panel].active");
+const sameTab = activePanel && activePanel.dataset.panel === tabName;
+if (sameTab && !onBlack) {
+closeDrawer();
+return;
+}
+function applyTab() {
 document.querySelectorAll("[data-tab]").forEach(function (tab) {
 tab.classList.toggle("active", tab.dataset.tab === tabName);
 });
@@ -358,11 +371,53 @@ panel.classList.toggle("active", panel.dataset.panel === tabName);
 });
 docsMenuButton.classList.toggle("active", tabName === "docs");
 if (tabName !== "docs") {
+clearTimeout(docsDropdownTimer);
+docsDropdown.classList.remove("open");
 docsDropdown.hidden = true;
 docsMenuButton.setAttribute("aria-expanded", "false");
 }
+if (onBlack) {
+onBlack();
+}
 closeDrawer();
-window.scrollTo({ top: 0, behavior: "smooth" });
+window.scrollTo(0, 0);
+requestAnimationFrame(function () {
+placeAllLiquidIndicators();
+});
+}
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+applyTab();
+return;
+}
+tabSwitching = true;
+tabTransition.style.pointerEvents = "auto";
+const fadeIn = tabTransition.animate([
+{ backdropFilter: "blur(0px)", backgroundColor: "rgba(0,0,0,0)" },
+{ backdropFilter: "blur(18px)", backgroundColor: "rgba(0,0,0,0.72)", offset: 0.55 },
+{ backdropFilter: "blur(24px)", backgroundColor: "rgba(0,0,0,1)" }
+], {
+duration: 680,
+easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+fill: "forwards"
+});
+fadeIn.onfinish = function () {
+applyTab();
+const fadeOut = tabTransition.animate([
+{ backdropFilter: "blur(24px)", backgroundColor: "rgba(0,0,0,1)" },
+{ backdropFilter: "blur(10px)", backgroundColor: "rgba(0,0,0,0.55)", offset: 0.45 },
+{ backdropFilter: "blur(0px)", backgroundColor: "rgba(0,0,0,0)" }
+], {
+duration: 820,
+easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+fill: "forwards"
+});
+fadeOut.onfinish = function () {
+tabTransition.style.pointerEvents = "none";
+fadeIn.cancel();
+fadeOut.cancel();
+tabSwitching = false;
+};
+};
 }
 function showPurposeStage() {
 document.getElementById("purposeStage").hidden = false;
@@ -386,6 +441,21 @@ function showImageLater() {
 document.getElementById("purposeStage").hidden = true;
 document.getElementById("generateFormStage").hidden = true;
 document.getElementById("imageLaterStage").hidden = false;
+}
+function setDocsDropdown(open) {
+clearTimeout(docsDropdownTimer);
+docsMenuButton.setAttribute("aria-expanded", String(open));
+if (open) {
+docsDropdown.hidden = false;
+requestAnimationFrame(function () {
+docsDropdown.classList.add("open");
+});
+} else {
+docsDropdown.classList.remove("open");
+docsDropdownTimer = setTimeout(function () {
+docsDropdown.hidden = true;
+}, 280);
+}
 }
 function showDocsType(type) {
 selectedDocsType = type;
@@ -744,13 +814,19 @@ section.classList.toggle("open", !isOpen);
 });
 });
 docsMenuButton.addEventListener("click", function () {
-docsDropdown.hidden = !docsDropdown.hidden;
-docsMenuButton.setAttribute("aria-expanded", String(!docsDropdown.hidden));
+setDocsDropdown(docsDropdown.hidden);
 });
 document.querySelectorAll("[data-docs-type]").forEach(function (button) {
 button.addEventListener("click", function () {
-showDocsType(button.dataset.docsType);
-switchTab("docs");
+const type = button.dataset.docsType;
+const activePanel = document.querySelector("[data-panel].active");
+if (type === selectedDocsType && activePanel && activePanel.dataset.panel === "docs") {
+closeDrawer();
+return;
+}
+switchTab("docs", function () {
+showDocsType(type);
+});
 });
 });
 docsSearch.addEventListener("input", function () {
