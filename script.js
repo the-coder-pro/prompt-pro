@@ -211,17 +211,112 @@ purposeChosen = true;
 document.getElementById("purposeStage").hidden = true;
 document.getElementById("normalLaterStage").hidden = true;
 document.getElementById("generateFormStage").hidden = false;
+requestAnimationFrame(function () {
+placeAllLiquidIndicators();
+});
 }
 function showNormalLater() {
 document.getElementById("purposeStage").hidden = true;
 document.getElementById("normalLaterStage").hidden = false;
 document.getElementById("generateFormStage").hidden = true;
 }
-function setActivePill(selector, clickedButton) {
-document.querySelectorAll(selector).forEach(function (button) {
-button.classList.toggle("active", button === clickedButton);
+function placeLiquidIndicator(row) {
+const indicator = row.querySelector(".liquid-indicator");
+const activeButton = row.querySelector(".pill.active");
+if (!indicator || !activeButton) {
+return;
+}
+const rowRect = row.getBoundingClientRect();
+const buttonRect = activeButton.getBoundingClientRect();
+if (buttonRect.width === 0) {
+return;
+}
+indicator.getAnimations().forEach(function (animation) {
+animation.cancel();
+});
+indicator.style.width = buttonRect.width + "px";
+indicator.style.height = buttonRect.height + "px";
+indicator.style.transform = "translate(" + (buttonRect.left - rowRect.left) + "px, " + (buttonRect.top - rowRect.top) + "px)";
+}
+function placeAllLiquidIndicators() {
+document.querySelectorAll(".pill-row").forEach(function (row) {
+placeLiquidIndicator(row);
 });
 }
+function moveLiquidIndicator(clickedButton) {
+const row = clickedButton.parentElement;
+const indicator = row.querySelector(".liquid-indicator");
+const oldButton = row.querySelector(".pill.active");
+if (!indicator || clickedButton === oldButton) {
+return;
+}
+const rowRect = row.getBoundingClientRect();
+const targetRect = clickedButton.getBoundingClientRect();
+const indicatorRect = indicator.getBoundingClientRect();
+const oldRect = oldButton ? oldButton.getBoundingClientRect() : targetRect;
+const hasIndicator = indicatorRect.width > 0;
+const startX = (hasIndicator ? indicatorRect.left : oldRect.left) - rowRect.left;
+const startY = (hasIndicator ? indicatorRect.top : oldRect.top) - rowRect.top;
+const startWidth = hasIndicator ? indicatorRect.width : oldRect.width;
+const startHeight = hasIndicator ? indicatorRect.height : oldRect.height;
+const targetX = targetRect.left - rowRect.left;
+const targetY = targetRect.top - rowRect.top;
+const targetWidth = targetRect.width;
+const targetHeight = targetRect.height;
+const sameRow = Math.abs(targetY - startY) < 4;
+const verticalDistance = Math.abs(targetY - startY);
+const horizontalDistance = Math.abs(targetX - startX);
+const pathDistance = sameRow ? horizontalDistance : verticalDistance + horizontalDistance;
+const duration = Math.min(860, Math.max(430, 400 + pathDistance * 0.9));
+indicator.getAnimations().forEach(function (animation) {
+animation.cancel();
+});
+if (indicator.liquidTimer) {
+clearTimeout(indicator.liquidTimer);
+}
+indicator.style.width = startWidth + "px";
+indicator.style.height = startHeight + "px";
+indicator.style.transform = "translate(" + startX + "px, " + startY + "px)";
+let keyframes;
+if (sameRow) {
+const middleX = (startX + targetX) / 2;
+const stretchWidth = Math.min(rowRect.width, Math.max(startWidth, targetWidth) + horizontalDistance * 0.28);
+keyframes = [
+{ transform: "translate(" + startX + "px, " + startY + "px)", width: startWidth + "px", height: startHeight + "px", offset: 0 },
+{ transform: "translate(" + middleX + "px, " + targetY + "px)", width: stretchWidth + "px", height: startHeight * 0.84 + "px", offset: 0.52 },
+{ transform: "translate(" + targetX + "px, " + targetY + "px)", width: targetWidth + "px", height: targetHeight + "px", offset: 1 }
+];
+} else {
+const verticalOffset = Math.min(0.72, Math.max(0.28, verticalDistance / Math.max(1, pathDistance)));
+keyframes = [
+{ transform: "translate(" + startX + "px, " + startY + "px)", width: startWidth + "px", height: startHeight + "px", offset: 0 },
+{ transform: "translate(" + startX + "px, " + targetY + "px)", width: startWidth * 0.88 + "px", height: startHeight * 1.18 + "px", offset: verticalOffset },
+{ transform: "translate(" + targetX + "px, " + targetY + "px)", width: targetWidth + "px", height: targetHeight + "px", offset: 1 }
+];
+}
+const animation = indicator.animate(keyframes, {
+duration: duration,
+easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+fill: "forwards"
+});
+indicator.liquidTimer = setTimeout(function () {
+row.querySelectorAll(".pill").forEach(function (button) {
+button.classList.toggle("active", button === clickedButton);
+});
+}, duration * 0.46);
+animation.onfinish = function () {
+indicator.style.width = targetWidth + "px";
+indicator.style.height = targetHeight + "px";
+indicator.style.transform = "translate(" + targetX + "px, " + targetY + "px)";
+animation.cancel();
+};
+}
+function setActivePill(selector, clickedButton) {
+moveLiquidIndicator(clickedButton);
+}
+window.addEventListener("resize", function () {
+placeAllLiquidIndicators();
+});
 function commandForMode(mode) {
 if (mode === "clone") {
 return "!clonesystem";
@@ -365,10 +460,10 @@ resetMagnetic();
 });
 document.querySelectorAll("[data-doc-button]").forEach(function (button) {
 button.addEventListener("click", function () {
-const body = button.nextElementSibling;
+const section = button.parentElement;
 const isOpen = button.getAttribute("aria-expanded") === "true";
 button.setAttribute("aria-expanded", String(!isOpen));
-body.hidden = isOpen;
+section.classList.toggle("open", !isOpen);
 });
 });
 docsSearch.addEventListener("input", function () {
