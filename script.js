@@ -335,12 +335,14 @@ drawer.classList.add("open");
 overlay.classList.add("open");
 drawer.setAttribute("aria-hidden", "false");
 menuButton.setAttribute("aria-expanded", "true");
+document.body.style.overflow = "hidden";
 }
 function closeDrawer() {
 drawer.classList.remove("open");
 overlay.classList.remove("open");
 drawer.setAttribute("aria-hidden", "true");
 menuButton.setAttribute("aria-expanded", "false");
+document.body.style.overflow = "";
 }
 function switchTab(tabName) {
 document.querySelectorAll("[data-tab]").forEach(function (tab) {
@@ -387,7 +389,7 @@ button.style.borderColor = "rgba(255,255,255," + (0.22 * (1 - ratio)) + ")";
 }
 function placeLiquidIndicator(row) {
 const indicator = row.querySelector(".liquid-indicator");
-const activeButton = row.querySelector(".pill.active");
+const activeButton = indicator && indicator.liquidTarget ? indicator.liquidTarget : row.querySelector(".pill.active");
 if (!indicator || !activeButton) {
 return;
 }
@@ -402,6 +404,12 @@ animation.cancel();
 indicator.style.width = buttonRect.width + "px";
 indicator.style.height = buttonRect.height + "px";
 indicator.style.transform = "translate(" + (buttonRect.left - rowRect.left) + "px, " + (buttonRect.top - rowRect.top) + "px)";
+if (indicator.liquidTarget) {
+row.querySelectorAll(".pill").forEach(function (button) {
+button.classList.toggle("active", button === activeButton);
+});
+indicator.liquidTarget = null;
+}
 updatePillTextColors(row);
 }
 function placeAllLiquidIndicators() {
@@ -413,7 +421,15 @@ function moveLiquidIndicator(clickedButton) {
 const row = clickedButton.parentElement;
 const indicator = row.querySelector(".liquid-indicator");
 const oldButton = row.querySelector(".pill.active");
-if (!indicator || clickedButton === oldButton) {
+if (!indicator || clickedButton === indicator.liquidTarget) {
+return;
+}
+if (!indicator.liquidTarget && clickedButton === oldButton) {
+return;
+}
+indicator.liquidTarget = clickedButton;
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+placeLiquidIndicator(row);
 return;
 }
 const rowRect = row.getBoundingClientRect();
@@ -478,6 +494,9 @@ requestAnimationFrame(trackLiquidText);
 }
 requestAnimationFrame(trackLiquidText);
 animation.onfinish = function () {
+if (indicator.liquidTarget === clickedButton) {
+indicator.liquidTarget = null;
+}
 row.querySelectorAll(".pill").forEach(function (button) {
 button.classList.toggle("active", button === clickedButton);
 });
@@ -513,7 +532,9 @@ const normalTemplate = selectedLanguage === "english" ? normalEnglishTemplate : 
 if (!task) {
 return normalTemplate;
 }
-return normalTemplate.replace("<prompt>\n\n<prompt/>", "<prompt>\n" + task + "\n<prompt/>");
+return normalTemplate.replace("<prompt>\n\n<prompt/>", function () {
+return "<prompt>\n" + task + "\n<prompt/>";
+});
 }
 const command = commandForMode(selectedMode);
 let promptContent = task;
@@ -527,7 +548,9 @@ const template = selectedLanguage === "english" ? englishTemplate : indonesianTe
 if (!promptContent) {
 return template;
 }
-return template.replace("<prompt>\n\n<prompt/>", "<prompt>\n" + promptContent + "\n<prompt/>");
+return template.replace("<prompt>\n\n<prompt/>", function () {
+return "<prompt>\n" + promptContent + "\n<prompt/>";
+});
 }
 function clampMagnetic(value) {
 return Math.max(-18, Math.min(18, value));
@@ -608,6 +631,12 @@ showGenerateForm("normal");
 });
 document.getElementById("changePurposeButton").addEventListener("click", function () {
 purposeChosen = false;
+generatedOutput = "";
+output.textContent = "";
+output.classList.remove("output-reveal");
+charCount.textContent = "0";
+copyButton.disabled = true;
+copyButton.textContent = "Copy";
 showPurposeStage();
 });
 magneticWrap.addEventListener("pointermove", function (event) {
