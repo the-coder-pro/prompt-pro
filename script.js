@@ -313,6 +313,8 @@ For example, custom tsundere, your text is a bit shy and so on, and you search f
 let purposeChosen = false;
 let selectedPurpose = "vibe";
 let selectedMode = "engineer";
+let selectedNormalMode = "chat";
+let selectedDocsType = "vibe";
 let selectedLanguage = "english";
 let generatedOutput = "";
 let magneticFrame = 0;
@@ -330,6 +332,9 @@ const getStarted = document.getElementById("getStarted");
 const getStartedText = getStarted.querySelector("span");
 const docsSearch = document.getElementById("docsSearch");
 const noResults = document.getElementById("noResults");
+const docsMenuButton = document.getElementById("docsMenuButton");
+const docsDropdown = document.getElementById("docsDropdown");
+const docsSubtitle = document.getElementById("docsSubtitle");
 function openDrawer() {
 drawer.classList.add("open");
 overlay.classList.add("open");
@@ -351,22 +356,49 @@ tab.classList.toggle("active", tab.dataset.tab === tabName);
 document.querySelectorAll("[data-panel]").forEach(function (panel) {
 panel.classList.toggle("active", panel.dataset.panel === tabName);
 });
+docsMenuButton.classList.toggle("active", tabName === "docs");
+if (tabName !== "docs") {
+docsDropdown.hidden = true;
+docsMenuButton.setAttribute("aria-expanded", "false");
+}
 closeDrawer();
 window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function showPurposeStage() {
 document.getElementById("purposeStage").hidden = false;
+document.getElementById("imageLaterStage").hidden = true;
 document.getElementById("generateFormStage").hidden = true;
 }
 function showGenerateForm(purpose) {
 purposeChosen = true;
 selectedPurpose = purpose;
 document.getElementById("purposeStage").hidden = true;
+document.getElementById("imageLaterStage").hidden = true;
 document.getElementById("generateFormStage").hidden = false;
-document.getElementById("modeBlock").hidden = purpose === "normal";
-document.getElementById("generateSubtitle").textContent = purpose === "normal" ? "Choose a language, write your task, then click generate." : "Choose a mode and language, write your task, then click generate.";
+document.getElementById("vibeModeRow").hidden = purpose === "normal";
+document.getElementById("normalModeRow").hidden = purpose !== "normal";
+document.getElementById("generateSubtitle").textContent = "Choose a mode and language, write your task, then click generate.";
 requestAnimationFrame(function () {
 placeAllLiquidIndicators();
+});
+}
+function showImageLater() {
+document.getElementById("purposeStage").hidden = true;
+document.getElementById("generateFormStage").hidden = true;
+document.getElementById("imageLaterStage").hidden = false;
+}
+function showDocsType(type) {
+selectedDocsType = type;
+document.getElementById("vibeDocs").hidden = type !== "vibe";
+document.getElementById("normalDocs").hidden = type !== "normal";
+docsSubtitle.textContent = type === "normal" ? "How Normal Chat works." : "How Vibe Coding works.";
+document.querySelectorAll("[data-docs-type]").forEach(function (button) {
+button.classList.toggle("active", button.dataset.docsType === type);
+});
+docsSearch.value = "";
+noResults.hidden = true;
+document.querySelectorAll("[data-doc-section]").forEach(function (section) {
+section.hidden = false;
 });
 }
 function updatePillTextColors(row) {
@@ -525,15 +557,35 @@ return "!deepsearch";
 }
 return "";
 }
+function commandForNormalMode(mode) {
+if (mode === "help") {
+return "!helpme";
+}
+if (mode === "search") {
+return "!deepsearch";
+}
+if (mode === "what") {
+return "!whathis";
+}
+return "";
+}
 function buildPrompt() {
 const task = taskInput.value.trim();
 if (selectedPurpose === "normal") {
 const normalTemplate = selectedLanguage === "english" ? normalEnglishTemplate : normalIndonesianTemplate;
-if (!task) {
+const normalCommand = commandForNormalMode(selectedNormalMode);
+let normalContent = task;
+if (normalCommand && task) {
+normalContent = normalCommand + " " + task;
+}
+if (normalCommand && !task) {
+normalContent = normalCommand;
+}
+if (!normalContent) {
 return normalTemplate;
 }
 return normalTemplate.replace("<prompt>\n\n<prompt/>", function () {
-return "<prompt>\n" + task + "\n<prompt/>";
+return "<prompt>\n" + normalContent + "\n<prompt/>";
 });
 }
 const command = commandForMode(selectedMode);
@@ -582,6 +634,12 @@ selectedMode = button.dataset.mode;
 setActivePill("[data-mode]", button);
 });
 });
+document.querySelectorAll("[data-normal-mode]").forEach(function (button) {
+button.addEventListener("click", function () {
+selectedNormalMode = button.dataset.normalMode;
+setActivePill("[data-normal-mode]", button);
+});
+});
 document.querySelectorAll("[data-language]").forEach(function (button) {
 button.addEventListener("click", function () {
 selectedLanguage = button.dataset.language;
@@ -628,6 +686,12 @@ showGenerateForm("vibe");
 });
 document.getElementById("normalChatButton").addEventListener("click", function () {
 showGenerateForm("normal");
+});
+document.getElementById("imageGenerateButton").addEventListener("click", function () {
+showImageLater();
+});
+document.getElementById("imageBackButton").addEventListener("click", function () {
+showPurposeStage();
 });
 document.getElementById("changePurposeButton").addEventListener("click", function () {
 purposeChosen = false;
@@ -679,10 +743,21 @@ button.setAttribute("aria-expanded", String(!isOpen));
 section.classList.toggle("open", !isOpen);
 });
 });
+docsMenuButton.addEventListener("click", function () {
+docsDropdown.hidden = !docsDropdown.hidden;
+docsMenuButton.setAttribute("aria-expanded", String(!docsDropdown.hidden));
+});
+document.querySelectorAll("[data-docs-type]").forEach(function (button) {
+button.addEventListener("click", function () {
+showDocsType(button.dataset.docsType);
+switchTab("docs");
+});
+});
 docsSearch.addEventListener("input", function () {
 const keyword = docsSearch.value.trim().toLowerCase();
 let visibleCount = 0;
-document.querySelectorAll("[data-doc-section]").forEach(function (section) {
+const docsGroup = selectedDocsType === "normal" ? document.getElementById("normalDocs") : document.getElementById("vibeDocs");
+docsGroup.querySelectorAll("[data-doc-section]").forEach(function (section) {
 const isVisible = section.textContent.toLowerCase().includes(keyword);
 section.hidden = !isVisible;
 if (isVisible) {
