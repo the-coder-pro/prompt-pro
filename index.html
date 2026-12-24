@@ -88,22 +88,17 @@
 <button class="purpose-card" id="normalChatButton" type="button">
 <strong>Normal Chat Prompt</strong>
 <span>For normal chat.</span>
-<em>Later</em>
 </button>
 </div>
 </div>
-<div id="normalLaterStage" hidden>
-<h2 class="purpose-title">Normal Chat Prompt</h2>
-<p class="page-subtitle">Coming later.</p>
-<button class="secondary-button" id="normalBackButton" type="button">Back</button>
-</div>
 <div id="generateFormStage" hidden>
 <div class="generate-top">
-<p class="page-subtitle">Choose a mode and language, write your task, then click generate.</p>
+<p class="page-subtitle" id="generateSubtitle">Choose a mode and language, write your task, then click generate.</p>
 <button class="secondary-button" id="changePurposeButton" type="button">Change</button>
 </div>
 <div class="generate-grid">
 <div class="card">
+<div id="modeBlock">
 <h2>Mode</h2>
 <div class="pill-row">
 <span class="liquid-indicator" aria-hidden="true"></span>
@@ -111,6 +106,7 @@
 <button class="pill" type="button" data-mode="clone">Clone System</button>
 <button class="pill" type="button" data-mode="debug">Deep Debug</button>
 <button class="pill" type="button" data-mode="search">Deep Search</button>
+</div>
 </div>
 <h2>Language</h2>
 <div class="pill-row">
