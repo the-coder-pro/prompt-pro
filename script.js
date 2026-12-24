@@ -220,6 +220,24 @@ document.getElementById("purposeStage").hidden = true;
 document.getElementById("normalLaterStage").hidden = false;
 document.getElementById("generateFormStage").hidden = true;
 }
+function updatePillTextColors(row) {
+const indicator = row.querySelector(".liquid-indicator");
+if (!indicator) {
+return;
+}
+const indicatorRect = indicator.getBoundingClientRect();
+row.querySelectorAll(".pill").forEach(function (button) {
+const buttonRect = button.getBoundingClientRect();
+const overlapWidth = Math.max(0, Math.min(buttonRect.right, indicatorRect.right) - Math.max(buttonRect.left, indicatorRect.left));
+const overlapHeight = Math.max(0, Math.min(buttonRect.bottom, indicatorRect.bottom) - Math.max(buttonRect.top, indicatorRect.top));
+const buttonArea = Math.max(1, buttonRect.width * buttonRect.height);
+let ratio = Math.min(1, overlapWidth * overlapHeight / buttonArea);
+ratio = ratio * ratio * (3 - 2 * ratio);
+const channel = Math.round(255 * (1 - ratio));
+button.style.color = "rgb(" + channel + ", " + channel + ", " + channel + ")";
+button.style.borderColor = "rgba(255,255,255," + (0.22 * (1 - ratio)) + ")";
+});
+}
 function placeLiquidIndicator(row) {
 const indicator = row.querySelector(".liquid-indicator");
 const activeButton = row.querySelector(".pill.active");
@@ -237,6 +255,7 @@ animation.cancel();
 indicator.style.width = buttonRect.width + "px";
 indicator.style.height = buttonRect.height + "px";
 indicator.style.transform = "translate(" + (buttonRect.left - rowRect.left) + "px, " + (buttonRect.top - rowRect.top) + "px)";
+updatePillTextColors(row);
 }
 function placeAllLiquidIndicators() {
 document.querySelectorAll(".pill-row").forEach(function (row) {
@@ -267,30 +286,35 @@ const sameRow = Math.abs(targetY - startY) < 4;
 const verticalDistance = Math.abs(targetY - startY);
 const horizontalDistance = Math.abs(targetX - startX);
 const pathDistance = sameRow ? horizontalDistance : verticalDistance + horizontalDistance;
-const duration = Math.min(860, Math.max(430, 400 + pathDistance * 0.9));
+const duration = Math.min(940, Math.max(520, 450 + pathDistance * 0.95));
 indicator.getAnimations().forEach(function (animation) {
 animation.cancel();
 });
-if (indicator.liquidTimer) {
-clearTimeout(indicator.liquidTimer);
-}
 indicator.style.width = startWidth + "px";
 indicator.style.height = startHeight + "px";
 indicator.style.transform = "translate(" + startX + "px, " + startY + "px)";
 let keyframes;
 if (sameRow) {
-const middleX = (startX + targetX) / 2;
-const stretchWidth = Math.min(rowRect.width, Math.max(startWidth, targetWidth) + horizontalDistance * 0.28);
+const direction = targetX >= startX ? 1 : -1;
+const stretchX = startX + (targetX - startX) * 0.38;
+const stretchWidth = Math.min(rowRect.width, Math.max(startWidth, targetWidth) + horizontalDistance * 0.34);
+const overshootX = targetX + direction * 5;
 keyframes = [
 { transform: "translate(" + startX + "px, " + startY + "px)", width: startWidth + "px", height: startHeight + "px", offset: 0 },
-{ transform: "translate(" + middleX + "px, " + targetY + "px)", width: stretchWidth + "px", height: startHeight * 0.84 + "px", offset: 0.52 },
+{ transform: "translate(" + stretchX + "px, " + targetY + "px)", width: stretchWidth + "px", height: startHeight * 0.82 + "px", offset: 0.42 },
+{ transform: "translate(" + overshootX + "px, " + targetY + "px)", width: targetWidth * 1.04 + "px", height: targetHeight * 0.96 + "px", offset: 0.82 },
 { transform: "translate(" + targetX + "px, " + targetY + "px)", width: targetWidth + "px", height: targetHeight + "px", offset: 1 }
 ];
 } else {
-const verticalOffset = Math.min(0.72, Math.max(0.28, verticalDistance / Math.max(1, pathDistance)));
+const direction = targetX >= startX ? 1 : -1;
+const verticalOffset = Math.min(0.62, Math.max(0.24, verticalDistance / Math.max(1, pathDistance) * 0.8));
+const cornerOffset = Math.min(0.78, verticalOffset + 0.16);
+const overshootX = targetX + direction * 5;
 keyframes = [
 { transform: "translate(" + startX + "px, " + startY + "px)", width: startWidth + "px", height: startHeight + "px", offset: 0 },
-{ transform: "translate(" + startX + "px, " + targetY + "px)", width: startWidth * 0.88 + "px", height: startHeight * 1.18 + "px", offset: verticalOffset },
+{ transform: "translate(" + startX + "px, " + targetY + "px)", width: startWidth * 0.86 + "px", height: startHeight * 1.22 + "px", offset: verticalOffset },
+{ transform: "translate(" + (startX + (targetX - startX) * 0.45) + "px, " + targetY + "px)", width: Math.max(startWidth, targetWidth) * 1.16 + "px", height: targetHeight * 0.86 + "px", offset: cornerOffset },
+{ transform: "translate(" + overshootX + "px, " + targetY + "px)", width: targetWidth * 1.04 + "px", height: targetHeight * 0.96 + "px", offset: 0.9 },
 { transform: "translate(" + targetX + "px, " + targetY + "px)", width: targetWidth + "px", height: targetHeight + "px", offset: 1 }
 ];
 }
@@ -299,16 +323,22 @@ duration: duration,
 easing: "cubic-bezier(0.22, 1, 0.36, 1)",
 fill: "forwards"
 });
-indicator.liquidTimer = setTimeout(function () {
+function trackLiquidText() {
+updatePillTextColors(row);
+if (animation.playState === "running") {
+requestAnimationFrame(trackLiquidText);
+}
+}
+requestAnimationFrame(trackLiquidText);
+animation.onfinish = function () {
 row.querySelectorAll(".pill").forEach(function (button) {
 button.classList.toggle("active", button === clickedButton);
 });
-}, duration * 0.46);
-animation.onfinish = function () {
 indicator.style.width = targetWidth + "px";
 indicator.style.height = targetHeight + "px";
 indicator.style.transform = "translate(" + targetX + "px, " + targetY + "px)";
 animation.cancel();
+updatePillTextColors(row);
 };
 }
 function setActivePill(selector, clickedButton) {
@@ -384,6 +414,9 @@ setActivePill("[data-language]", button);
 generateButton.addEventListener("click", function () {
 generatedOutput = buildPrompt();
 output.textContent = generatedOutput;
+output.classList.remove("output-reveal");
+void output.offsetWidth;
+output.classList.add("output-reveal");
 charCount.textContent = String(generatedOutput.length);
 copyButton.disabled = false;
 copyButton.textContent = "Copy";
