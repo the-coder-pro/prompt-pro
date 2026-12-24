@@ -68,7 +68,31 @@
 </section>
 <section class="panel" data-panel="generate">
 <h1 class="page-title">Generate</h1>
+<div id="purposeStage">
+<h2 class="purpose-title">What is this prompt for?</h2>
+<p class="page-subtitle">Choose one to continue.</p>
+<div class="purpose-grid">
+<button class="purpose-card" id="vibeCodingButton" type="button">
+<strong>Vibe Coding</strong>
+<span>For building code with AI.</span>
+</button>
+<button class="purpose-card" id="normalChatButton" type="button">
+<strong>Normal Chat Prompt</strong>
+<span>For normal chat.</span>
+<em>Later</em>
+</button>
+</div>
+</div>
+<div id="normalLaterStage" hidden>
+<h2 class="purpose-title">Normal Chat Prompt</h2>
+<p class="page-subtitle">Coming later.</p>
+<button class="secondary-button" id="normalBackButton" type="button">Back</button>
+</div>
+<div id="generateFormStage" hidden>
+<div class="generate-top">
 <p class="page-subtitle">Choose a mode and language, write your task, then click generate.</p>
+<button class="secondary-button" id="changePurposeButton" type="button">Change</button>
+</div>
 <div class="generate-grid">
 <div class="card">
 <h2>Mode</h2>
@@ -94,6 +118,7 @@
 </div>
 <pre class="output" id="output"></pre>
 <p class="char-count"><span id="charCount">0</span> characters</p>
+</div>
 </div>
 </div>
 </section>
