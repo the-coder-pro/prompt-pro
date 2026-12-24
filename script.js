@@ -311,7 +311,9 @@ For example, custom tsundere, your text is a bit shy and so on, and you search f
 
 <start/>`;
 let purposeChosen = false;
-let selectedPurpose = "vibe";
+let selectedPurpose = "code";
+let uiLanguage = "english";
+let langDropdownTimer = 0;
 let selectedMode = "engineer";
 let selectedNormalMode = "chat";
 let selectedDocsType = "vibe";
@@ -338,6 +340,132 @@ const docsMenuButton = document.getElementById("docsMenuButton");
 const docsDropdown = document.getElementById("docsDropdown");
 const docsSubtitle = document.getElementById("docsSubtitle");
 const tabTransition = document.getElementById("tabTransition");
+const langButton = document.getElementById("langButton");
+const langDropdown = document.getElementById("langDropdown");
+const translations = {
+english: {
+menu: "Menu",
+dashboard: "Dashboard",
+generate: "Generate",
+docs: "Docs",
+welcomeTitle: "Welcome to Prompt Pro",
+welcomeText: "Build cleaner prompts for a pro code engineer workflow.",
+getStarted: "Get Started",
+purposeTitle: "What is this prompt for?",
+purposeSubtitle: "Choose one to continue.",
+vibeCard: "For building code with AI.",
+normalCard: "For normal chat.",
+imageCard: "For generating images.",
+comingSoon: "Coming soon",
+comingSoonStage: "Coming soon.",
+back: "Back",
+generateSubtitle: "Choose a mode and language, write your task, then click generate.",
+change: "Change",
+mode: "Mode",
+cloneMode: "Clone System",
+debugMode: "Deep Debug",
+searchMode: "Deep Search",
+chatMode: "Chat",
+helpMode: "Help Me",
+whatMode: "What This",
+language: "Language",
+promptIndonesian: "Indonesian",
+promptEnglish: "English",
+task: "Task",
+taskPlaceholder: "Type your task here...",
+generatePrompt: "Generate Prompt",
+output: "Output",
+copy: "Copy",
+copied: "Copied",
+selected: "Selected",
+characters: "characters",
+docsSearch: "Search docs",
+noResults: "No results found.",
+docsVibe: "How Vibe Coding works.",
+docsNormal: "How Normal Chat works."
+},
+indonesian: {
+menu: "Menu",
+dashboard: "Dasbor",
+generate: "Buat",
+docs: "Dokumen",
+welcomeTitle: "Selamat datang di Prompt Pro",
+welcomeText: "Buat prompt yang lebih bersih untuk workflow code engineer pro.",
+getStarted: "Mulai",
+purposeTitle: "Prompt ini untuk apa?",
+purposeSubtitle: "Pilih satu untuk lanjut.",
+vibeCard: "Untuk membuat code dengan AI.",
+normalCard: "Untuk chat normal.",
+imageCard: "Untuk membuat gambar.",
+comingSoon: "Segera hadir",
+comingSoonStage: "Segera hadir.",
+back: "Kembali",
+generateSubtitle: "Pilih mode dan bahasa, tulis tugas kamu, lalu klik buat.",
+change: "Ganti",
+mode: "Mode",
+cloneMode: "Sistem Clone",
+debugMode: "Debug Mendalam",
+searchMode: "Pencarian Mendalam",
+chatMode: "Chat",
+helpMode: "Bantu Aku",
+whatMode: "Ini Apa",
+language: "Bahasa",
+promptIndonesian: "Indonesia",
+promptEnglish: "Inggris",
+task: "Tugas",
+taskPlaceholder: "Tulis tugas kamu di sini...",
+generatePrompt: "Buat Prompt",
+output: "Hasil",
+copy: "Salin",
+copied: "Tersalin",
+selected: "Terpilih",
+characters: "karakter",
+docsSearch: "Cari dokumen",
+noResults: "Tidak ada hasil.",
+docsVibe: "Cara kerja Vibe Coding.",
+docsNormal: "Cara kerja Normal Chat."
+}
+};
+function uiText(key) {
+return translations[uiLanguage][key] || translations.english[key] || key;
+}
+function applyUiLanguage(language) {
+uiLanguage = translations[language] ? language : "english";
+document.documentElement.lang = uiLanguage === "indonesian" ? "id" : "en";
+document.querySelectorAll("[data-i18n]").forEach(function (element) {
+element.textContent = uiText(element.dataset.i18n);
+});
+document.querySelectorAll("[data-i18n-placeholder]").forEach(function (element) {
+element.placeholder = uiText(element.dataset.i18nPlaceholder);
+});
+docsSubtitle.textContent = uiText(selectedDocsType === "normal" ? "docsNormal" : "docsVibe");
+document.getElementById("generateSubtitle").textContent = uiText("generateSubtitle");
+document.querySelectorAll("[data-ui-language]").forEach(function (button) {
+button.classList.toggle("active", button.dataset.uiLanguage === uiLanguage);
+});
+try {
+localStorage.setItem("promptProUiLanguage", uiLanguage);
+} catch (error) {
+}
+requestAnimationFrame(function () {
+placeAllLiquidIndicators();
+});
+}
+function setLangDropdown(open) {
+clearTimeout(langDropdownTimer);
+langButton.setAttribute("aria-expanded", String(open));
+if (open) {
+langDropdown.hidden = false;
+requestAnimationFrame(function () {
+langDropdown.classList.add("open");
+});
+} else {
+langDropdown.classList.remove("open");
+langDropdownTimer = setTimeout(function () {
+langDropdown.hidden = true;
+}, 280);
+}
+}
 function openDrawer() {
 drawer.classList.add("open");
 overlay.classList.add("open");
@@ -351,6 +479,48 @@ overlay.classList.remove("open");
 drawer.setAttribute("aria-hidden", "true");
 menuButton.setAttribute("aria-expanded", "false");
 document.body.style.overflow = "";
+clearTimeout(langDropdownTimer);
+langDropdown.classList.remove("open");
+langDropdown.hidden = true;
+langButton.setAttribute("aria-expanded", "false");
+}
+function transitionScreen(onBlack) {
+if (tabSwitching) {
+return;
+}
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+onBlack();
+return;
+}
+tabSwitching = true;
+tabTransition.style.pointerEvents = "auto";
+const fadeIn = tabTransition.animate([
+{ backdropFilter: "blur(0px)", backgroundColor: "rgba(0,0,0,0)" },
+{ backdropFilter: "blur(18px)", backgroundColor: "rgba(0,0,0,0.72)", offset: 0.55 },
+{ backdropFilter: "blur(24px)", backgroundColor: "rgba(0,0,0,1)" }
+], {
+duration: 680,
+easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+fill: "forwards"
+});
+fadeIn.onfinish = function () {
+onBlack();
+const fadeOut = tabTransition.animate([
+{ backdropFilter: "blur(24px)", backgroundColor: "rgba(0,0,0,1)" },
+{ backdropFilter: "blur(10px)", backgroundColor: "rgba(0,0,0,0.55)", offset: 0.45 },
+{ backdropFilter: "blur(0px)", backgroundColor: "rgba(0,0,0,0)" }
+], {
+duration: 820,
+easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+fill: "forwards"
+});
+fadeOut.onfinish = function () {
+tabTransition.style.pointerEvents = "none";
+fadeIn.cancel();
+fadeOut.cancel();
+tabSwitching = false;
+};
+};
 }
 function switchTab(tabName, onBlack) {
 if (tabSwitching) {
@@ -385,39 +555,7 @@ requestAnimationFrame(function () {
 placeAllLiquidIndicators();
 });
 }
-if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-applyTab();
-return;
-}
-tabSwitching = true;
-tabTransition.style.pointerEvents = "auto";
-const fadeIn = tabTransition.animate([
-{ backdropFilter: "blur(0px)", backgroundColor: "rgba(0,0,0,0)" },
-{ backdropFilter: "blur(18px)", backgroundColor: "rgba(0,0,0,0.72)", offset: 0.55 },
-{ backdropFilter: "blur(24px)", backgroundColor: "rgba(0,0,0,1)" }
-], {
-duration: 680,
-easing: "cubic-bezier(0.4, 0, 0.2, 1)",
-fill: "forwards"
-});
-fadeIn.onfinish = function () {
-applyTab();
-const fadeOut = tabTransition.animate([
-{ backdropFilter: "blur(24px)", backgroundColor: "rgba(0,0,0,1)" },
-{ backdropFilter: "blur(10px)", backgroundColor: "rgba(0,0,0,0.55)", offset: 0.45 },
-{ backdropFilter: "blur(0px)", backgroundColor: "rgba(0,0,0,0)" }
-], {
-duration: 820,
-easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-fill: "forwards"
-});
-fadeOut.onfinish = function () {
-tabTransition.style.pointerEvents = "none";
-fadeIn.cancel();
-fadeOut.cancel();
-tabSwitching = false;
-};
-};
+transitionScreen(applyTab);
 }
 function showPurposeStage() {
 document.getElementById("purposeStage").hidden = false;
@@ -432,7 +570,7 @@ document.getElementById("imageLaterStage").hidden = true;
 document.getElementById("generateFormStage").hidden = false;
 document.getElementById("vibeModeRow").hidden = purpose === "normal";
 document.getElementById("normalModeRow").hidden = purpose !== "normal";
-document.getElementById("generateSubtitle").textContent = "Choose a mode and language, write your task, then click generate.";
+document.getElementById("generateSubtitle").textContent = uiText("generateSubtitle");
 requestAnimationFrame(function () {
 placeAllLiquidIndicators();
 });
@@ -461,7 +599,7 @@ function showDocsType(type) {
 selectedDocsType = type;
 document.getElementById("vibeDocs").hidden = type !== "vibe";
 document.getElementById("normalDocs").hidden = type !== "normal";
-docsSubtitle.textContent = type === "normal" ? "How Normal Chat works." : "How Vibe Coding works.";
+docsSubtitle.textContent = uiText(type === "normal" ? "docsNormal" : "docsVibe");
 document.querySelectorAll("[data-docs-type]").forEach(function (button) {
 button.classList.toggle("active", button.dataset.docsType === type);
 });
@@ -724,7 +862,7 @@ void output.offsetWidth;
 output.classList.add("output-reveal");
 charCount.textContent = String(generatedOutput.length);
 copyButton.disabled = false;
-copyButton.textContent = "Copy";
+copyButton.textContent = uiText("copy");
 });
 copyButton.addEventListener("click", async function () {
 if (!generatedOutput) {
@@ -732,17 +870,17 @@ return;
 }
 try {
 await navigator.clipboard.writeText(generatedOutput);
-copyButton.textContent = "Copied";
+copyButton.textContent = uiText("copied");
 } catch (error) {
 const range = document.createRange();
 range.selectNodeContents(output);
 const selection = window.getSelection();
 selection.removeAllRanges();
 selection.addRange(range);
-copyButton.textContent = "Selected";
+copyButton.textContent = uiText("selected");
 }
 setTimeout(function () {
-copyButton.textContent = "Copy";
+copyButton.textContent = uiText("copy");
 }, 1400);
 });
 getStarted.addEventListener("click", function () {
@@ -752,26 +890,32 @@ showPurposeStage();
 switchTab("generate");
 });
 document.getElementById("vibeCodingButton").addEventListener("click", function () {
-showGenerateForm("vibe");
+transitionScreen(function () {
+showGenerateForm("code");
+});
 });
 document.getElementById("normalChatButton").addEventListener("click", function () {
+transitionScreen(function () {
 showGenerateForm("normal");
 });
+});
 document.getElementById("imageGenerateButton").addEventListener("click", function () {
-showImageLater();
+transitionScreen(showImageLater);
 });
 document.getElementById("imageBackButton").addEventListener("click", function () {
-showPurposeStage();
+transitionScreen(showPurposeStage);
 });
 document.getElementById("changePurposeButton").addEventListener("click", function () {
+transitionScreen(function () {
 purposeChosen = false;
 generatedOutput = "";
 output.textContent = "";
 output.classList.remove("output-reveal");
 charCount.textContent = "0";
 copyButton.disabled = true;
-copyButton.textContent = "Copy";
+copyButton.textContent = uiText("copy");
 showPurposeStage();
+});
 });
 magneticWrap.addEventListener("pointermove", function (event) {
 if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -813,6 +957,15 @@ button.setAttribute("aria-expanded", String(!isOpen));
 section.classList.toggle("open", !isOpen);
 });
 });
+langButton.addEventListener("click", function () {
+setLangDropdown(langDropdown.hidden);
+});
+document.querySelectorAll("[data-ui-language]").forEach(function (button) {
+button.addEventListener("click", function () {
+applyUiLanguage(button.dataset.uiLanguage);
+setLangDropdown(false);
+});
+});
 docsMenuButton.addEventListener("click", function () {
 setDocsDropdown(docsDropdown.hidden);
 });
@@ -842,3 +995,9 @@ visibleCount += 1;
 });
 noResults.hidden = visibleCount !== 0;
 });
+
+try {
+applyUiLanguage(localStorage.getItem("promptProUiLanguage") || "english");
+} catch (error) {
+applyUiLanguage("english");
+}
