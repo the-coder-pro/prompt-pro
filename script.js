@@ -484,6 +484,64 @@ langDropdown.classList.remove("open");
 langDropdown.hidden = true;
 langButton.setAttribute("aria-expanded", "false");
 }
+function normalizeParameterChoice(value) {
+const choice = String(value || "").toLowerCase();
+if (choice === "vibe") {
+return "code";
+}
+if (choice === "chat") {
+return "normal";
+}
+if (choice === "code" || choice === "normal" || choice === "image") {
+return choice;
+}
+return "";
+}
+function getParameterChoice() {
+const params = new URLSearchParams(window.location.search);
+const fromQuery = normalizeParameterChoice(params.get("parameter") || params.get("purpose"));
+if (fromQuery) {
+return fromQuery;
+}
+const parts = window.location.pathname.split("/").filter(Boolean);
+return normalizeParameterChoice(parts[parts.length - 1]);
+}
+function setParameterChoice(choice) {
+try {
+const url = new URL(window.location.href);
+url.pathname = url.pathname.replace(/\/(code|normal|image)\/?$/, "/");
+if (choice) {
+url.searchParams.set("parameter", choice);
+} else {
+url.searchParams.delete("parameter");
+}
+url.searchParams.delete("purpose");
+window.history.replaceState(null, "", url);
+} catch (error) {
+}
+}
+function openParameterChoice(choice) {
+if (!choice) {
+return;
+}
+document.querySelectorAll("[data-tab]").forEach(function (tab) {
+tab.classList.toggle("active", tab.dataset.tab === "generate");
+});
+document.querySelectorAll("[data-panel]").forEach(function (panel) {
+panel.classList.toggle("active", panel.dataset.panel === "generate");
+});
+docsMenuButton.classList.remove("active");
+if (choice === "image") {
+selectedPurpose = "image";
+showImageLater();
+} else {
+showGenerateForm(choice);
+}
+window.scrollTo(0, 0);
+requestAnimationFrame(function () {
+placeAllLiquidIndicators();
+});
+}
 function transitionScreen(onBlack) {
 if (tabSwitching) {
 return;
@@ -545,6 +603,13 @@ clearTimeout(docsDropdownTimer);
 docsDropdown.classList.remove("open");
 docsDropdown.hidden = true;
 docsMenuButton.setAttribute("aria-expanded", "false");
+}
+if (tabName === "generate" && purposeChosen) {
+setParameterChoice(selectedPurpose);
+} else if (tabName === "generate" && !document.getElementById("imageLaterStage").hidden) {
+setParameterChoice("image");
+} else {
+setParameterChoice("");
 }
 if (onBlack) {
 onBlack();
@@ -892,18 +957,27 @@ switchTab("generate");
 document.getElementById("vibeCodingButton").addEventListener("click", function () {
 transitionScreen(function () {
 showGenerateForm("code");
+setParameterChoice("code");
 });
 });
 document.getElementById("normalChatButton").addEventListener("click", function () {
 transitionScreen(function () {
 showGenerateForm("normal");
+setParameterChoice("normal");
 });
 });
 document.getElementById("imageGenerateButton").addEventListener("click", function () {
-transitionScreen(showImageLater);
+transitionScreen(function () {
+selectedPurpose = "image";
+showImageLater();
+setParameterChoice("image");
+});
 });
 document.getElementById("imageBackButton").addEventListener("click", function () {
-transitionScreen(showPurposeStage);
+transitionScreen(function () {
+showPurposeStage();
+setParameterChoice("");
+});
 });
 document.getElementById("changePurposeButton").addEventListener("click", function () {
 transitionScreen(function () {
@@ -915,6 +989,7 @@ charCount.textContent = "0";
 copyButton.disabled = true;
 copyButton.textContent = uiText("copy");
 showPurposeStage();
+setParameterChoice("");
 });
 });
 magneticWrap.addEventListener("pointermove", function (event) {
@@ -1001,3 +1076,4 @@ applyUiLanguage(localStorage.getItem("promptProUiLanguage") || "english");
 } catch (error) {
 applyUiLanguage("english");
 }
+openParameterChoice(getParameterChoice());
