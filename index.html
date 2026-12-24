@@ -46,23 +46,32 @@
 <div class="tab-transition" id="tabTransition" aria-hidden="true"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
 <div class="drawer-head">
-<span>Menu</span>
+<span data-i18n="menu">Menu</span>
+<div class="drawer-actions">
+<div class="lang-wrap">
+<button class="lang-button" id="langButton" type="button" aria-expanded="false" aria-controls="langDropdown">Lang</button>
+<div class="lang-dropdown" id="langDropdown" hidden>
+<button class="lang-option" type="button" data-ui-language="indonesian"><span>Indonesian</span></button>
+<button class="lang-option active" type="button" data-ui-language="english"><span>English</span></button>
+</div>
+</div>
 <button class="close-button" id="closeButton" type="button" aria-label="Close menu">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
 </button>
 </div>
+</div>
 <nav class="tabs">
 <button class="tab active" type="button" data-tab="dashboard">
 <svg class="lucide-icon" data-lucide="house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-<span>Dashboard</span>
+<span data-i18n="dashboard">Dashboard</span>
 </button>
 <button class="tab" type="button" data-tab="generate">
 <svg class="lucide-icon wand-icon" data-lucide="wand-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"></path><path d="m14 7 3 3"></path><path class="wand-sparkle" d="M5 6v4"></path><path class="wand-sparkle" d="M19 14v4"></path><path class="wand-sparkle" d="M10 2v2"></path><path class="wand-sparkle" d="M7 8H3"></path><path class="wand-sparkle" d="M21 16h-4"></path><path class="wand-sparkle" d="M11 3H9"></path></svg>
-<span>Generate</span>
+<span data-i18n="generate">Generate</span>
 </button>
 <button class="tab" id="docsMenuButton" type="button" aria-expanded="false" aria-controls="docsDropdown">
 <svg class="lucide-icon" data-lucide="folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
-<span>Docs</span>
+<span data-i18n="docs">Docs</span>
 <svg class="lucide-icon dropdown-arrow" data-lucide="chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
 </button>
 <div class="docs-dropdown" id="docsDropdown" hidden>
@@ -80,89 +89,92 @@
 <main>
 <section class="panel active" data-panel="dashboard">
 <div class="welcome">
-<h1>Welcome to Prompt Pro</h1>
-<p>Build cleaner prompts for a pro code engineer workflow.</p>
+<h1 data-i18n="welcomeTitle">Welcome to Prompt Pro</h1>
+<p data-i18n="welcomeText">Build cleaner prompts for a pro code engineer workflow.</p>
 <div class="magnetic-wrap" id="magneticWrap">
-<button class="get-started" id="getStarted" type="button"><span>Get Started</span></button>
+<button class="get-started" id="getStarted" type="button"><span data-i18n="getStarted">Get Started</span></button>
 </div>
 </div>
 </section>
 <section class="panel" data-panel="generate">
-<h1 class="page-title">Generate</h1>
+<h1 class="page-title" data-i18n="generate">Generate</h1>
 <div id="purposeStage">
-<h2 class="purpose-title">What is this prompt for?</h2>
-<p class="page-subtitle">Choose one to continue.</p>
+<h2 class="purpose-title" data-i18n="purposeTitle">What is this prompt for?</h2>
+<p class="page-subtitle" data-i18n="purposeSubtitle">Choose one to continue.</p>
 <div class="purpose-grid">
 <button class="purpose-card" id="vibeCodingButton" type="button">
 <strong>Vibe Coding</strong>
-<span>For building code with AI.</span>
+<span data-i18n="vibeCard">For building code with AI.</span>
+<small class="purpose-parameter">parameter: code</small>
 </button>
 <button class="purpose-card" id="normalChatButton" type="button">
 <strong>Normal Chat Prompt</strong>
-<span>For normal chat.</span>
+<span data-i18n="normalCard">For normal chat.</span>
+<small class="purpose-parameter">parameter: normal</small>
 </button>
 <button class="purpose-card" id="imageGenerateButton" type="button">
 <strong>Image Generate</strong>
-<span>For generating images.</span>
-<em>Coming soon</em>
+<span data-i18n="imageCard">For generating images.</span>
+<small class="purpose-parameter">parameter: image</small>
+<em data-i18n="comingSoon">Coming soon</em>
 </button>
 </div>
 </div>
 <div id="imageLaterStage" hidden>
 <h2 class="purpose-title">Image Generate</h2>
-<p class="page-subtitle">Coming soon.</p>
-<button class="secondary-button" id="imageBackButton" type="button">Back</button>
+<p class="page-subtitle" data-i18n="comingSoonStage">Coming soon.</p>
+<button class="secondary-button" id="imageBackButton" type="button" data-i18n="back">Back</button>
 </div>
 <div id="generateFormStage" hidden>
 <div class="generate-top">
-<p class="page-subtitle" id="generateSubtitle">Choose a mode and language, write your task, then click generate.</p>
-<button class="secondary-button" id="changePurposeButton" type="button">Change</button>
+<p class="page-subtitle" id="generateSubtitle" data-i18n="generateSubtitle">Choose a mode and language, write your task, then click generate.</p>
+<button class="secondary-button" id="changePurposeButton" type="button" data-i18n="change">Change</button>
 </div>
 <div class="generate-grid">
 <div class="card">
 <div id="modeBlock">
-<h2>Mode</h2>
+<h2 data-i18n="mode">Mode</h2>
 <div class="pill-row" id="vibeModeRow">
 <span class="liquid-indicator" aria-hidden="true"></span>
 <button class="pill active" type="button" data-mode="engineer">Engineer Pro</button>
-<button class="pill" type="button" data-mode="clone">Clone System</button>
-<button class="pill" type="button" data-mode="debug">Deep Debug</button>
-<button class="pill" type="button" data-mode="search">Deep Search</button>
+<button class="pill" type="button" data-mode="clone" data-i18n="cloneMode">Clone System</button>
+<button class="pill" type="button" data-mode="debug" data-i18n="debugMode">Deep Debug</button>
+<button class="pill" type="button" data-mode="search" data-i18n="searchMode">Deep Search</button>
 </div>
 <div class="pill-row" id="normalModeRow" hidden>
 <span class="liquid-indicator" aria-hidden="true"></span>
-<button class="pill active" type="button" data-normal-mode="chat">Chat</button>
-<button class="pill" type="button" data-normal-mode="help">Help Me</button>
-<button class="pill" type="button" data-normal-mode="search">Deep Search</button>
-<button class="pill" type="button" data-normal-mode="what">What This</button>
+<button class="pill active" type="button" data-normal-mode="chat" data-i18n="chatMode">Chat</button>
+<button class="pill" type="button" data-normal-mode="help" data-i18n="helpMode">Help Me</button>
+<button class="pill" type="button" data-normal-mode="search" data-i18n="searchMode">Deep Search</button>
+<button class="pill" type="button" data-normal-mode="what" data-i18n="whatMode">What This</button>
 </div>
 </div>
-<h2>Language</h2>
+<h2 data-i18n="language">Language</h2>
 <div class="pill-row">
 <span class="liquid-indicator" aria-hidden="true"></span>
-<button class="pill" type="button" data-language="indonesian">Indonesian</button>
-<button class="pill active" type="button" data-language="english">English</button>
+<button class="pill" type="button" data-language="indonesian" data-i18n="promptIndonesian">Indonesian</button>
+<button class="pill active" type="button" data-language="english" data-i18n="promptEnglish">English</button>
 </div>
-<h2>Task</h2>
-<textarea id="taskInput" placeholder="Type your task here..."></textarea>
-<button class="generate-button" id="generateButton" type="button">Generate Prompt</button>
+<h2 data-i18n="task">Task</h2>
+<textarea id="taskInput" placeholder="Type your task here..." data-i18n-placeholder="taskPlaceholder"></textarea>
+<button class="generate-button" id="generateButton" type="button" data-i18n="generatePrompt">Generate Prompt</button>
 </div>
 <div class="card">
 <div class="output-head">
-<h2>Output</h2>
-<button class="copy-button" id="copyButton" type="button" disabled>Copy</button>
+<h2 data-i18n="output">Output</h2>
+<button class="copy-button" id="copyButton" type="button" disabled data-i18n="copy">Copy</button>
 </div>
 <pre class="output" id="output"></pre>
-<p class="char-count"><span id="charCount">0</span> characters</p>
+<p class="char-count"><span id="charCount">0</span> <span data-i18n="characters">characters</span></p>
 </div>
 </div>
 </div>
 </section>
 <section class="panel" data-panel="docs">
-<h1 class="page-title">Docs</h1>
+<h1 class="page-title" data-i18n="docs">Docs</h1>
 <p class="page-subtitle" id="docsSubtitle">How Vibe Coding works.</p>
-<input class="search-input" id="docsSearch" type="search" placeholder="Search docs">
-<p class="no-results" id="noResults" hidden>No results found.</p>
+<input class="search-input" id="docsSearch" type="search" placeholder="Search docs" data-i18n-placeholder="docsSearch">
+<p class="no-results" id="noResults" hidden data-i18n="noResults">No results found.</p>
 <div id="vibeDocs">
 <div class="doc-section open" data-doc-section>
 <button class="doc-head" type="button" data-doc-button aria-expanded="true">Getting Started</button>
