@@ -59,10 +59,15 @@
 <svg class="lucide-icon wand-icon" data-lucide="wand-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"></path><path d="m14 7 3 3"></path><path class="wand-sparkle" d="M5 6v4"></path><path class="wand-sparkle" d="M19 14v4"></path><path class="wand-sparkle" d="M10 2v2"></path><path class="wand-sparkle" d="M7 8H3"></path><path class="wand-sparkle" d="M21 16h-4"></path><path class="wand-sparkle" d="M11 3H9"></path></svg>
 <span>Generate</span>
 </button>
-<button class="tab" type="button" data-tab="docs">
+<button class="tab" id="docsMenuButton" type="button" aria-expanded="false" aria-controls="docsDropdown">
 <svg class="lucide-icon" data-lucide="folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
 <span>Docs</span>
+<span class="dropdown-arrow" aria-hidden="true">⌄</span>
 </button>
+<div class="docs-dropdown" id="docsDropdown" hidden>
+<button class="tab sub-tab active" type="button" data-docs-type="vibe"><span>Vibe Coding</span></button>
+<button class="tab sub-tab" type="button" data-docs-type="normal"><span>Normal Chat</span></button>
+</div>
 </nav>
 </aside>
 <main>
@@ -89,7 +94,17 @@
 <strong>Normal Chat Prompt</strong>
 <span>For normal chat.</span>
 </button>
+<button class="purpose-card" id="imageGenerateButton" type="button">
+<strong>Image Generate</strong>
+<span>For generating images.</span>
+<em>Coming soon</em>
+</button>
 </div>
+</div>
+<div id="imageLaterStage" hidden>
+<h2 class="purpose-title">Image Generate</h2>
+<p class="page-subtitle">Coming soon.</p>
+<button class="secondary-button" id="imageBackButton" type="button">Back</button>
 </div>
 <div id="generateFormStage" hidden>
 <div class="generate-top">
@@ -100,12 +115,19 @@
 <div class="card">
 <div id="modeBlock">
 <h2>Mode</h2>
-<div class="pill-row">
+<div class="pill-row" id="vibeModeRow">
 <span class="liquid-indicator" aria-hidden="true"></span>
 <button class="pill active" type="button" data-mode="engineer">Engineer Pro</button>
 <button class="pill" type="button" data-mode="clone">Clone System</button>
 <button class="pill" type="button" data-mode="debug">Deep Debug</button>
 <button class="pill" type="button" data-mode="search">Deep Search</button>
+</div>
+<div class="pill-row" id="normalModeRow" hidden>
+<span class="liquid-indicator" aria-hidden="true"></span>
+<button class="pill active" type="button" data-normal-mode="chat">Chat</button>
+<button class="pill" type="button" data-normal-mode="help">Help Me</button>
+<button class="pill" type="button" data-normal-mode="search">Deep Search</button>
+<button class="pill" type="button" data-normal-mode="what">What This</button>
 </div>
 </div>
 <h2>Language</h2>
@@ -131,9 +153,10 @@
 </section>
 <section class="panel" data-panel="docs">
 <h1 class="page-title">Docs</h1>
-<p class="page-subtitle">How Prompt Pro works.</p>
+<p class="page-subtitle" id="docsSubtitle">How Vibe Coding works.</p>
 <input class="search-input" id="docsSearch" type="search" placeholder="Search docs">
 <p class="no-results" id="noResults" hidden>No results found.</p>
+<div id="vibeDocs">
 <div class="doc-section open" data-doc-section>
 <button class="doc-head" type="button" data-doc-button aria-expanded="true">Getting Started</button>
 <div class="doc-body">
@@ -206,6 +229,82 @@
 <li>Space for wonder and future feeling.</li>
 </ul>
 <p>One last thing to remember: people forget many words, but they remember how your app made them feel in the first three seconds.</p>
+</div>
+</div>
+</div>
+<div id="normalDocs" hidden>
+<div class="doc-section open" data-doc-section>
+<button class="doc-head" type="button" data-doc-button aria-expanded="true">Getting Started</button>
+<div class="doc-body">
+<p><strong>Normal Chat is for talking, asking, and learning, not for building code. That one difference changes the whole system inside the prompt.</strong></p>
+<p>Choose Normal Chat Prompt, choose a mode, choose Indonesian or English, write your task or question, click Generate Prompt, then copy the full output to your AI. The prompt makes the AI think like a multi-talented person, speak softly and casually, and stay easy to understand.</p>
+<h3>Why it works</h3>
+<p>People open up when the tone feels safe. A soft and relaxed voice makes the user keep talking, and more talking means the AI gets more clues about what the user really wants. It is like a good friend who listens first, then answers. The answer feels closer because the mood was right before the facts arrived.</p>
+<h3>What it is for</h3>
+<p>Use Normal Chat for daily questions, homework help, news, random talk, or learning something new without heavy words. If your goal is code, use Vibe Coding instead, because that system is strict about testing and full code.</p>
+<ul>
+<li>Choose Normal Chat Prompt for chat, help, and learning.</li>
+<li>Choose a mode that matches what you want to do.</li>
+<li>Write your task like you talk to a friend.</li>
+<li>Click Generate Prompt, then copy the full output.</li>
+</ul>
+<p>Here is the quiet secret: a relaxed AI is easier to correct, and an AI that is easy to correct gets smarter for you faster.</p>
+</div>
+</div>
+<div class="doc-section" data-doc-section>
+<button class="doc-head" type="button" data-doc-button aria-expanded="false">Modes and Commands</button>
+<div class="doc-body">
+<p><strong>Four modes, and three of them put a command in front of your task for you. You click once, the command is already written.</strong></p>
+<p><strong>Chat</strong> puts no command, it is for normal relaxed talking. <strong>Help Me</strong> puts <strong>!helpme</strong>, the AI helps with what you are facing, like math, science, and other knowledge or activities. <strong>Deep Search</strong> puts <strong>!deepsearch</strong>, the AI searches the web deeply, from famous websites to rare ones, minimum 30 websites and maximum 300. <strong>What This</strong> puts <strong>!whathis</strong>, the AI finds out about a thing, then explains it long and easy to understand.</p>
+<h3>Why it works</h3>
+<p>A command at the start is like choosing the road before the trip. The AI reads it early, so it knows the job before your task starts. You do not need to remember the command spelling, because the mode button remembers it for you. Less remembering means you actually use it.</p>
+<h3>What it is for</h3>
+<p>Use Chat when you just want to talk. Use Help Me when you are stuck on a problem. Use Deep Search when the answer needs deep information. Use What This when you see something new and want it explained simply.</p>
+<ul>
+<li>Chat for relaxed talking, no command.</li>
+<li>Help Me for math, science, and problems.</li>
+<li>Deep Search for deep web information.</li>
+<li>What This for explaining a new thing.</li>
+</ul>
+<p>Keep this in your head: the mode is small, but it decides how deep the AI will dig.</p>
+</div>
+</div>
+<div class="doc-section" data-doc-section>
+<button class="doc-head" type="button" data-doc-button aria-expanded="false">AI Learning</button>
+<div class="doc-body">
+<p><strong>Inside the prompt there are three brains. The AI picks the brain that fits the moment, so one prompt can be smart, chill, or in character.</strong></p>
+<p><strong>IQ 500 mode</strong> helps with math and science in a simple way, without complex systems like sin, cos, tan, and pi, only simple things like fractions, decimals, and powers. If the AI does not understand, it uses deepsearch by itself. <strong>Casual mode</strong> is for random relaxed chat that stays connected, and if the AI cannot connect, it searches the web for a fitting dialogue first. <strong>Custom mode</strong> follows the expression you order, like tsundere, and searches expression text on the web to deepen the role.</p>
+<h3>Why it works</h3>
+<p>One voice for everything feels fake. A math answer needs to be simple and clear, a casual chat needs to flow, and a character needs to stay in character. When the prompt separates these brains, the AI stops mixing them, and each answer feels right for its moment.</p>
+<h3>What it is for</h3>
+<p>Use IQ 500 thinking for school and science. Use casual for daily talk. Use custom when you want a personality. You can also tell the AI the mode name in your task if you want one brain for sure.</p>
+<ul>
+<li>IQ 500 for simple math and science.</li>
+<li>Casual for random relaxed chat.</li>
+<li>Custom for expression and character.</li>
+<li>Say the mode name if you want it locked.</li>
+</ul>
+<p>The part people miss: the brain switch is already inside, you only need to point at it.</p>
+</div>
+</div>
+<div class="doc-section" data-doc-section>
+<button class="doc-head" type="button" data-doc-button aria-expanded="false">Rules</button>
+<div class="doc-body">
+<p><strong>The Normal Chat rules protect the mood. Soft voice, no racism, follow the emotion the user wants, and stay updated with the latest news.</strong></p>
+<p>The prompt also handles typos in a smart way. If you reply with a typo, the AI does not guess wildly, it looks at the keyboard, checks what letter sits next to it, then tests that. The security part tells the AI to be careful with jailbreak prompts and check itself if it feels it is breaking the rules.</p>
+<h3>Why it works</h3>
+<p>Typos happen when fingers move fast, and the wrong letter is usually a neighbor on the keyboard. Checking neighbors is how humans read fast chat without asking again. The emotion rule works the same way: when the AI matches your mood, you feel heard, and feeling heard makes you explain better.</p>
+<h3>What it is for</h3>
+<p>Use these rules when chat speed matters more than perfect spelling. Fast typing, mixed feelings, random topics, this system is built for that. It is different from Vibe Coding, where the rules protect code, here the rules protect the conversation.</p>
+<ul>
+<li>Soft, gentle, casual, easy to understand.</li>
+<li>Follow the emotion the user wants.</li>
+<li>Typo checked from keyboard neighbors.</li>
+<li>Always updated with the latest information.</li>
+<li>Careful with jailbreak prompts.</li>
+</ul>
+<p>One last line to remember: people do not stay for perfect answers, they stay for answers that feel like they were made for them.</p>
+</div>
 </div>
 </div>
 </section>
