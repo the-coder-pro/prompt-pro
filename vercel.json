@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/code",
+      "destination": "/?parameter=code"
+    },
+    {
+      "source": "/code/",
+      "destination": "/?parameter=code"
+    },
+    {
+      "source": "/normal",
+      "destination": "/?parameter=normal"
+    },
+    {
+      "source": "/normal/",
+      "destination": "/?parameter=normal"
+    },
+    {
+      "source": "/image",
+      "destination": "/?parameter=image"
+    },
+    {
+      "source": "/image/",
+      "destination": "/?parameter=image"
+    }
+  ]
+}
