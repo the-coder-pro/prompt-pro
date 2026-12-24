@@ -499,7 +499,7 @@ return "";
 }
 function getParameterChoice() {
 const params = new URLSearchParams(window.location.search);
-const fromQuery = normalizeParameterChoice(params.get("parameter") || params.get("purpose"));
+const fromQuery = normalizeParameterChoice(params.get("prompt") || params.get("parameter") || params.get("purpose"));
 if (fromQuery) {
 return fromQuery;
 }
@@ -511,10 +511,11 @@ try {
 const url = new URL(window.location.href);
 url.pathname = url.pathname.replace(/\/(code|normal|image)\/?$/, "/");
 if (choice) {
-url.searchParams.set("parameter", choice);
+url.searchParams.set("prompt", choice);
 } else {
-url.searchParams.delete("parameter");
+url.searchParams.delete("prompt");
 }
+url.searchParams.delete("parameter");
 url.searchParams.delete("purpose");
 window.history.replaceState(null, "", url);
 } catch (error) {
