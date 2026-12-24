@@ -782,16 +782,6 @@ background: #fff;
 color: #000;
 font-weight: 700;
 }
-.purpose-parameter {
-justify-self: start;
-padding: 4px 9px;
-border: 1px solid rgba(255,255,255,0.14);
-border-radius: 999px;
-background: rgba(0,0,0,0.28);
-color: #9a9a9a;
-font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-font-size: 12px;
-}
 @media (prefers-reduced-motion: reduce) {
 .lang-dropdown.open .lang-option {
 animation: none;
