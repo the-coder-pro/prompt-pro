@@ -3,27 +3,27 @@
   "rewrites": [
     {
       "source": "/code",
-      "destination": "/?prompt=code"
+      "destination": "/index.html"
     },
     {
       "source": "/code/",
-      "destination": "/?prompt=code"
+      "destination": "/index.html"
     },
     {
       "source": "/normal",
-      "destination": "/?prompt=normal"
+      "destination": "/index.html"
     },
     {
       "source": "/normal/",
-      "destination": "/?prompt=normal"
+      "destination": "/index.html"
     },
     {
       "source": "/image",
-      "destination": "/?prompt=image"
+      "destination": "/index.html"
     },
     {
       "source": "/image/",
-      "destination": "/?prompt=image"
+      "destination": "/index.html"
     }
   ]
 }
