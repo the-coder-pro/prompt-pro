@@ -484,7 +484,7 @@ langDropdown.classList.remove("open");
 langDropdown.hidden = true;
 langButton.setAttribute("aria-expanded", "false");
 }
-function normalizeParameterChoice(value) {
+function normalizeRouteChoice(value) {
 const choice = String(value || "").toLowerCase();
 if (choice === "vibe") {
 return "code";
@@ -497,31 +497,28 @@ return choice;
 }
 return "";
 }
-function getParameterChoice() {
-const params = new URLSearchParams(window.location.search);
-const fromQuery = normalizeParameterChoice(params.get("prompt") || params.get("parameter") || params.get("purpose"));
-if (fromQuery) {
-return fromQuery;
-}
+function getRouteChoice() {
 const parts = window.location.pathname.split("/").filter(Boolean);
-return normalizeParameterChoice(parts[parts.length - 1]);
+return normalizeRouteChoice(parts[parts.length - 1]);
 }
-function setParameterChoice(choice) {
+function setRouteChoice(choice) {
 try {
 const url = new URL(window.location.href);
-url.pathname = url.pathname.replace(/\/(code|normal|image)\/?$/, "/");
+let path = url.pathname.replace(/\/(code|normal|image)\/?$/, "/");
 if (choice) {
-url.searchParams.set("prompt", choice);
+if (path.endsWith("/index.html")) {
+path = path.slice(0, -10) + choice;
 } else {
-url.searchParams.delete("prompt");
+path = path.replace(/\/?$/, "/" + choice);
 }
-url.searchParams.delete("parameter");
-url.searchParams.delete("purpose");
+}
+url.pathname = path;
+url.search = "";
 window.history.replaceState(null, "", url);
 } catch (error) {
 }
 }
-function openParameterChoice(choice) {
+function openRouteChoice(choice) {
 if (!choice) {
 return;
 }
@@ -606,11 +603,11 @@ docsDropdown.hidden = true;
 docsMenuButton.setAttribute("aria-expanded", "false");
 }
 if (tabName === "generate" && purposeChosen) {
-setParameterChoice(selectedPurpose);
+setRouteChoice(selectedPurpose);
 } else if (tabName === "generate" && !document.getElementById("imageLaterStage").hidden) {
-setParameterChoice("image");
+setRouteChoice("image");
 } else {
-setParameterChoice("");
+setRouteChoice("");
 }
 if (onBlack) {
 onBlack();
@@ -958,26 +955,26 @@ switchTab("generate");
 document.getElementById("vibeCodingButton").addEventListener("click", function () {
 transitionScreen(function () {
 showGenerateForm("code");
-setParameterChoice("code");
+setRouteChoice("code");
 });
 });
 document.getElementById("normalChatButton").addEventListener("click", function () {
 transitionScreen(function () {
 showGenerateForm("normal");
-setParameterChoice("normal");
+setRouteChoice("normal");
 });
 });
 document.getElementById("imageGenerateButton").addEventListener("click", function () {
 transitionScreen(function () {
 selectedPurpose = "image";
 showImageLater();
-setParameterChoice("image");
+setRouteChoice("image");
 });
 });
 document.getElementById("imageBackButton").addEventListener("click", function () {
 transitionScreen(function () {
 showPurposeStage();
-setParameterChoice("");
+setRouteChoice("");
 });
 });
 document.getElementById("changePurposeButton").addEventListener("click", function () {
@@ -990,7 +987,7 @@ charCount.textContent = "0";
 copyButton.disabled = true;
 copyButton.textContent = uiText("copy");
 showPurposeStage();
-setParameterChoice("");
+setRouteChoice("");
 });
 });
 magneticWrap.addEventListener("pointermove", function (event) {
@@ -1077,4 +1074,4 @@ applyUiLanguage(localStorage.getItem("promptProUiLanguage") || "english");
 } catch (error) {
 applyUiLanguage("english");
 }
-openParameterChoice(getParameterChoice());
+openRouteChoice(getRouteChoice());
